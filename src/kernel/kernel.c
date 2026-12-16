@@ -16,17 +16,20 @@ void kmain(void) {
     initIDT();
     sti();
     struct USBcontroller usbControllerType = initUSB();
-    ps2Init();
+    //ps2Init();
 
     putString("HuesOS 32-bit Kernel Initialized!", COLOR_GREEN);
     newLine();
 
     for (;;) {
-        Key* key = ps2ReadKey();
-        putChar(key->ascii, COLOR_BLACK);
+        const Key* key = ps2ReadKey();
+        putChar(*key, COLOR_BLACK);
     }
 }
 /*
+sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR \
+qemu-system-i386 -device nec-usb-xhci,id=xhci -drive file=/dev/sda,format=raw,if=ide -boot c -m 128M -display sdl -monitor stdio
+sudo dd if=//home/axe/gitProjects/HuesOS/HuesOS32Bit/build/os.img of=/dev/sda bs=4M status=progress conv=fsync
 qemu-system-i386 -device nec-usb-xhci,id=xhci -drive format=raw,file=build/os.img -monitor stdio
 qemu-system-i386 -drive format=raw,file=build/os.img -monitor stdio
 

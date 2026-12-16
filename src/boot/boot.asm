@@ -3,7 +3,7 @@ bits 16
 
 start:
     mov [boot_drive], dl
-
+    
     cli
     xor ax, ax
     mov ds, ax
@@ -12,6 +12,8 @@ start:
     mov sp, 0x7c00
     sti
 
+    mov [boot_drive], dl
+    
     ; set video mode 03h
     mov ax, 0x0003
     int 0x10
@@ -20,10 +22,7 @@ start:
     mov ah, 0x0e
     mov al, 'b'     ; this code is so unstable that without printring s kernel will not load :/
     int 0x10
-
-    mov al, [boot_drive] ; for some reason, without this kernel will not load
-    call print_hex       ; and this too
-
+    
     ; read sector 2
     mov ah, 0x02
     mov al, 1          ; sectors to read
@@ -34,10 +33,11 @@ start:
 
     xor bx, bx
     mov es, bx
-    mov bx, 0x7e00     ; load address
+    mov bx, 0x7e00     ; load address 0000:7e000
 
     int 0x13
     jc disk_error
+
 
     ; success
     xchg bx,bx

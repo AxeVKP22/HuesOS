@@ -1,7 +1,8 @@
 #include "kernel/ints/idt/idt.h"
 
+extern void ps2Handler(void);
 
-struct IDTEntry idt[IDT_SIZE] = {0};
+struct IDTEntry *idt = (struct IDTEntry *)0x80000;
 
 void setGate(uint8_t index, uint32_t handler) {
     idt[index].offsetLow = (handler & 0xFFFF);
@@ -16,8 +17,8 @@ void initIDT() {
 
     setGate(0x21, (uint32_t)ps2Handler);
 
-    idtP.limit = sizeof(idt) - 1;
-    idtP.base = (uint32_t)&idt;
+    idtP.limit = IDT_SIZE - 1;
+    idtP.base = (uint32_t)idt;
 
     lidt(&idtP);
 }

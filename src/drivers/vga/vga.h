@@ -1,11 +1,11 @@
 #pragma once
 
 #include "include/type.h"
+#include "drivers/ps2/keyboard/key.h"
 #include "include/sys/io/io.h"
 #include "include/lib/memcpy.h"
-#include "drivers/ps2/ps2.h"
  
-#define FRAMEBUFFER 0xb8000
+#define FRAMEBUFFER 0xb8000 
 
 #define COLOR_BLACK             0x0f
 #define COLOR_BLUE              0x1f
@@ -24,7 +24,7 @@
 #define COLOR_YELLOW            0xef
 #define COLOR_WHITE             0xff
 
-extern void putChar(uint8_t Pchar, uint8_t color);
+extern void putChar(Key key, uint8_t color);
 extern void putString(const char* str, uint8_t color);
 extern void setCursorPos(uint8_t x, uint8_t y);
 extern void newLine();

@@ -1,26 +1,46 @@
 #include "drivers/vga/vga.h"
 
-uint8_t cursorX = 0;
-uint8_t cursorY = 0;
+int cursorX = 0;
+int cursorY = 0;
 
-void putChar(uint8_t Pchar, uint8_t color) {
+void putChar(Key key, uint8_t color) {
     uint16_t pos = cursorY * 80 + cursorX;
 
-    uint8_t data[] = {Pchar, color};
+    uint8_t data[] = {key.ascii, color};
     uint32_t address = FRAMEBUFFER + pos * 2;
 
     memcpy(data, (void*)address, 2);
-    cursorX++;
+    switch (key.scancode) {
+        case 0x0E:
+            cursorX--;
+            break;
+        case 0x1C:
+            newLine();
+            break;
+        default:
+            cursorX++;
+            break;
+    }
+
+
     if (cursorX >= 80) {
         cursorX = 0;
         cursorY++;
     }
+    else if (cursorX < 0) {
+        cursorX = 79;
+        cursorY--;
+    }
+    else if (cursorY >= 25) {
+        cursorY = 0;
+    }
+    setCursorPos(cursorX, cursorY);
 }
 
 
 void putString(const char* str, uint8_t color) {
     while (*str) {
-        putChar(*str++, color);
+        putChar((Key){.ascii = *str++, .scancode = 0}, color);
     }
 }
 
