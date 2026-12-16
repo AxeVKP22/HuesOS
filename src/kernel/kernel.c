@@ -15,9 +15,7 @@ void kmain(void) {
     remapPic();
     initIDT();
     sti();
-    struct USBcontroller usbControllerType = initUSB();
-    //ps2Init();
-
+    clearScreen(COLOR_BLACK);
     putString("HuesOS 32-bit Kernel Initialized!", COLOR_GREEN);
     newLine();
 

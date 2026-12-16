@@ -1,7 +1,15 @@
+.DEFAULT_GOAL := all
+
 CC = gcc
 LD = ld
 NASM = nasm
 OBJCOPY = objcopy
+
+VGA ?= 1
+USB ?= 1
+PS2 ?= 1
+
+BUILD = build
 
 CFLAGS = -m32 -ffreestanding -fno-pie -fno-pic \
          -fno-stack-protector \
@@ -16,9 +24,43 @@ CFLAGS = -m32 -ffreestanding -fno-pie -fno-pic \
 
 LDFLAGS = -m elf_i386 -T linker.ld
 
-BUILD = build
+ifeq ($(VGA),1)
+CFLAGS += -DENABLE_VGA
+endif
 
-all: $(BUILD)/os.img
+ifeq ($(USB),1)
+CFLAGS += -DENABLE_USB
+endif
+
+ifeq ($(PS2),1)
+CFLAGS += -DENABLE_PS2
+endif
+
+OBJECTS = \
+    $(BUILD)/kernel.o \
+    $(BUILD)/memcpy.o \
+    $(BUILD)/io.o \
+    $(BUILD)/sti.o \
+    $(BUILD)/pic.o \
+    $(BUILD)/idt.o \
+    $(BUILD)/lidt.o
+
+ifeq ($(USB),1)
+OBJECTS += \
+    $(BUILD)/usbCore.o \
+    $(BUILD)/xhci.o
+endif
+
+ifeq ($(PS2),1)
+OBJECTS += \
+    $(BUILD)/ps2Keyboard.o \
+    $(BUILD)/ps2Handler.o
+endif
+
+ifeq ($(VGA),1)
+OBJECTS += \
+    $(BUILD)/vga.o
+endif
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -66,38 +108,24 @@ $(BUILD)/boot.bin: src/boot/boot.asm | $(BUILD)
 $(BUILD)/switch.bin: src/boot/switch.asm | $(BUILD)
 	$(NASM) -f bin $< -o $@
 
-$(BUILD)/kernel.elf: \
-	$(BUILD)/kernel.o \
-	$(BUILD)/usbCore.o \
-	$(BUILD)/xhci.o \
-	$(BUILD)/memcpy.o \
-	$(BUILD)/io.o \
-	$(BUILD)/sti.o \
-	$(BUILD)/ps2Keyboard.o \
-	$(BUILD)/ps2Handler.o \
-	$(BUILD)/vga.o \
-	$(BUILD)/pic.o \
-	$(BUILD)/idt.o \
-	$(BUILD)/lidt.o
+$(BUILD)/kernel.elf: $(OBJECTS)
 	$(LD) $(LDFLAGS) $^ -o $@
 
 $(BUILD)/kernel.bin: $(BUILD)/kernel.elf
 	$(OBJCOPY) -O binary $< $@
 
 $(BUILD)/os.img: \
-	$(BUILD)/boot.bin \
-	$(BUILD)/switch.bin \
-	$(BUILD)/kernel.bin
+    $(BUILD)/boot.bin \
+    $(BUILD)/switch.bin \
+    $(BUILD)/kernel.bin
 	cat $^ > $@
 	truncate -s 6144 $@
 	stat -c '%s' $(BUILD)/kernel.bin
-	@echo ".img file in build dir"
+	@echo "ez: $@"
+
+all: $(BUILD)/os.img
 
 clean:
-	rm -f $(BUILD)/*.o \
-	      $(BUILD)/*.bin \
-	      $(BUILD)/*.elf \
-	      $(BUILD)/*.i \
-	      $(BUILD)/os.img
+	rm -rf build
 
 .PHONY: all clean

@@ -56,7 +56,7 @@ void setCursorPos(uint8_t x, uint8_t y) {
     outb(0x3D5, (uint8_t)((pos >> 8) & 0xFF));
 }
 
-extern void newLine() {
+void newLine() {
     cursorX = 0;
     cursorY++;
     if (cursorY >= 25) {
@@ -70,3 +70,12 @@ extern void newLine() {
     outb(0x3D5, (uint8_t)((pos >> 8) & 0xFF));
 }
 
+void clearScreen(uint8_t color) {
+    uint16_t blank = (color << 8) | ' ';
+    for (int i = 0; i < 80 * 25; i++) {
+        memcpy(&blank, (void*)(FRAMEBUFFER + i * 2), 2);
+    }
+    cursorX = 0;
+    cursorY = 0;
+    setCursorPos(cursorX, cursorY);
+}

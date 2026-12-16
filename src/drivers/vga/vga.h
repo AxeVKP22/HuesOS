@@ -28,3 +28,4 @@ extern void putChar(Key key, uint8_t color);
 extern void putString(const char* str, uint8_t color);
 extern void setCursorPos(uint8_t x, uint8_t y);
 extern void newLine();
+extern void clearScreen(uint8_t color);

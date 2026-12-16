@@ -19,13 +19,15 @@ start:
     int 0x10
 
     ; print S
-    mov ah, 0x0e
-    mov al, 'b'     ; this code is so unstable that without printring s kernel will not load :/
-    int 0x10
+    mov si, boot
+    call printString
     
+    mov si, load
+    call printString
+
     ; read sector 2
     mov ah, 0x02
-    mov al, 1          ; sectors to read
+    mov al, 2          ; sectors to read
     mov ch, 0          ; cylinder
     mov cl, 2          ; sector (starts at 1)
     mov dh, 0          ; head
@@ -39,16 +41,37 @@ start:
     jc disk_error
 
 
+
     ; success
+    mov si, success
+    call printString
     xchg bx,bx
     mov dl, [boot_drive]
     jmp 0x0000:0x7e00
+
+;si string
+printString:
+.loop:
+    lodsb
+    cmp al, 0
+    je .done
+
+    mov ah, 0x0e
+    int 0x10
+
+    jmp .loop
+
+.done:
+    ret
 
 disk_error:
     mov [error_code], ah
 
     mov al, [error_code]
     call print_hex
+    mov si, err
+    call printString
+    
 
     cli
     hlt
@@ -88,6 +111,12 @@ print_nibble:
 
 boot_drive db 0
 error_code db 0
+
+boot db "booting...",0
+load db "reading 2nd stage bootloader...",0
+
+success db "success",0x0d , 0x0a, 0
+err db "error", 0
 
 times 510-($-$$) db 0
 dw 0xaa55

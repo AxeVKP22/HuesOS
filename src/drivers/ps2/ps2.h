@@ -8,4 +8,3 @@
 #include "drivers/ps2/keyboard/key.h"
 
 extern const Key* ps2ReadKey(void);
-extern void ps2Init(void);
