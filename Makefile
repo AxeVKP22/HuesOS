@@ -5,27 +5,32 @@ LD = ld
 NASM = nasm
 OBJCOPY = objcopy
 
-VGA ?= 1
+VGA ?= 0
+VBE ?= 1
 USB ?= 1
 PS2 ?= 1
 
 BUILD = build
 
 CFLAGS = -m32 -ffreestanding -fno-pie -fno-pic \
-         -fno-stack-protector \
-         -fno-asynchronous-unwind-tables \
-         -fno-unwind-tables \
-         -fomit-frame-pointer \
-         -fno-builtin \
-         -ffunction-sections \
-         -fdata-sections \
-         -Os \
-         -Isrc
+	-fno-stack-protector \
+	-fno-asynchronous-unwind-tables \
+	-fno-unwind-tables \
+	-fomit-frame-pointer \
+	-fno-builtin \
+	-ffunction-sections \
+	-fdata-sections \
+	-Os \
+	-Isrc
 
 LDFLAGS = -m elf_i386 -T linker.ld
 
 ifeq ($(VGA),1)
 CFLAGS += -DENABLE_VGA
+endif
+
+ifeq ($(VBE),1)
+CFLAGS += -DENABLE_VBE
 endif
 
 ifeq ($(USB),1)
@@ -37,29 +42,32 @@ CFLAGS += -DENABLE_PS2
 endif
 
 OBJECTS = \
-    $(BUILD)/kernel.o \
-    $(BUILD)/memcpy.o \
-    $(BUILD)/io.o \
-    $(BUILD)/sti.o \
-    $(BUILD)/pic.o \
-    $(BUILD)/idt.o \
-    $(BUILD)/lidt.o
+	$(BUILD)/kernel.o \
+	$(BUILD)/memcpy.o \
+	$(BUILD)/io.o \
+	$(BUILD)/sti.o \
+	$(BUILD)/pic.o \
+	$(BUILD)/idt.o \
+	$(BUILD)/lidt.o
+
+ifeq ($(VGA),1)
+OBJECTS += $(BUILD)/vga.o
+endif
+
+ifeq ($(VBE),1)
+OBJECTS += $(BUILD)/vbe.o
+endif
 
 ifeq ($(USB),1)
 OBJECTS += \
-    $(BUILD)/usbCore.o \
-    $(BUILD)/xhci.o
+	$(BUILD)/usbCore.o \
+	$(BUILD)/xhci.o
 endif
 
 ifeq ($(PS2),1)
 OBJECTS += \
-    $(BUILD)/ps2Keyboard.o \
-    $(BUILD)/ps2Handler.o
-endif
-
-ifeq ($(VGA),1)
-OBJECTS += \
-    $(BUILD)/vga.o
+	$(BUILD)/ps2Keyboard.o \
+	$(BUILD)/ps2Handler.o
 endif
 
 $(BUILD):
@@ -82,6 +90,9 @@ $(BUILD)/ps2Handler.o: src/drivers/ps2/keyboard/asm/ps2Handler.S | $(BUILD)
 	$(NASM) -f elf32 $(BUILD)/ps2Handler.i -o $@
 
 $(BUILD)/vga.o: src/drivers/vga/vga.c | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/vbe.o: src/drivers/vbe/vbe.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/pic.o: src/kernel/ints/pic/pic.c | $(BUILD)
@@ -114,18 +125,15 @@ $(BUILD)/kernel.elf: $(OBJECTS)
 $(BUILD)/kernel.bin: $(BUILD)/kernel.elf
 	$(OBJCOPY) -O binary $< $@
 
-$(BUILD)/os.img: \
-    $(BUILD)/boot.bin \
-    $(BUILD)/switch.bin \
-    $(BUILD)/kernel.bin
+$(BUILD)/os.img: $(BUILD)/boot.bin $(BUILD)/switch.bin $(BUILD)/kernel.bin
 	cat $^ > $@
-	truncate -s 6144 $@
+	truncate -s 10240 $@
 	stat -c '%s' $(BUILD)/kernel.bin
 	@echo "ez: $@"
 
 all: $(BUILD)/os.img
 
 clean:
-	rm -rf build
+	rm -rf $(BUILD)
 
 .PHONY: all clean

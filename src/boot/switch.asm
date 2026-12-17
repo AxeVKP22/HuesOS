@@ -2,24 +2,23 @@ bits 16
 [org 0x7e00]
 
 start:
+    mov [bootDrive], dl
 
-    mov si, load
-    call printString
+   
     mov si, dap
     mov ah, 42h
     int 13h
     jc disk_error
-    mov si, success
-    call printString
 
     call getVbeInfo
+    cmp al, 1
+    jz setProtectedMode
     call getVbeModes
     call vbeSetMode
+    jmp setProtectedMode
 
-    mov si, newLine
-    call printString
-    mov si , protected
-    call printString
+
+setProtectedMode:
     ;enbale protected mdoe
     cli
     in al, 0x92
@@ -37,8 +36,7 @@ start:
 
 
 getVbeInfo:
-    mov si, vbe
-    call printString
+
     mov ax, 0x4F00
     mov di, vbeInfo
     mov dword [vbeInfo], 0x32454256
@@ -47,13 +45,11 @@ getVbeInfo:
     cmp ax, 0x004F
     jne .failed
 
-    mov si, success
-    call printString
+
     ret
 
 .failed:
-    mov si, err
-    call printString
+    mov al, 1
     ret
 
 getVbeModes:
@@ -123,14 +119,14 @@ getVbeModes:
 vbeSetMode:
     mov ax, 0x4F02
     mov bx, [usingMode]
+    or bx, 0x4000
     int 0x10
 
     cmp ax, 0x004F
     jne .failed
     ret
 .failed:
-    mov si, err
-    call printString
+
     ret
 
 ;si string
@@ -153,8 +149,6 @@ disk_error:
 
     mov al, [error_code]
     call print_hex
-    mov si, err
-    call printString
 
     cli
     hlt
@@ -191,27 +185,10 @@ print_nibble:
     int 0x10
     ret
 
-vbe db "getting vbe info...", 0
-load db "reading kernel...", 0
-protected db "entering protected mode...", 0
-
-space db " ", 0
-newLine db 0x0d, 0x0a, 0
-
-err db "error",0x0d , 0x0a, 0
-success db "success",0x0d , 0x0a, 0
-
-error_code db 0
-
-usingMode dw 0xFFFF
-
-vbeInfo equ 0x5000
-vbeModes equ 0x5200
-
 dap:
     db 0x10
     db 0x00
-    dw 9 ;n of sectrors
+    dw 12 ;n of sectrors
 
     dw 0x8000
     dw 0x0000
@@ -219,6 +196,13 @@ dap:
     dq 0x0000000000000003 ;lba 2
 
 
+error_code db 0
+bootDrive db 0
+
+usingMode dw 0xFFFF
+
+vbeInfo equ 0x5000
+vbeModes equ 0x5200
 
 ;jmp to kerne;
 bits 32
@@ -237,7 +221,21 @@ protectedMode:
     mov ecx, 6144/4
     rep movsd
 
+    sub esp, 8
+
+    mov al, [bootDrive]
+    mov [esp], al
+
+    mov ax, [usingMode]
+    mov [esp+1], ax
+
+    mov word [esp+3], vbeModes
+
+    lea eax, [esp]
+    push eax
+
     jmp 0x08:0x100000
+
 
 
 gdtStart:

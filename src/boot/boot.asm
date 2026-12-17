@@ -2,7 +2,7 @@ bits 16
 [org 0x7c00]
 
 start:
-    mov [boot_drive], dl
+    mov [bootDrive], dl
     
     cli
     xor ax, ax
@@ -12,7 +12,7 @@ start:
     mov sp, 0x7c00
     sti
 
-    mov [boot_drive], dl
+    mov [bootDrive], dl
     
     ; set video mode 03h
     mov ax, 0x0003
@@ -31,7 +31,7 @@ start:
     mov ch, 0          ; cylinder
     mov cl, 2          ; sector (starts at 1)
     mov dh, 0          ; head
-    mov dl, [boot_drive]
+    mov dl, [bootDrive]
 
     xor bx, bx
     mov es, bx
@@ -46,7 +46,7 @@ start:
     mov si, success
     call printString
     xchg bx,bx
-    mov dl, [boot_drive]
+    mov dl, [bootDrive]
     jmp 0x0000:0x7e00
 
 ;si string
@@ -109,7 +109,7 @@ print_nibble:
     int 0x10
     ret
 
-boot_drive db 0
+bootDrive db 0
 error_code db 0
 
 boot db "booting...",0
