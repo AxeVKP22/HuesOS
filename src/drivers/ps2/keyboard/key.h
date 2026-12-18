@@ -1,8 +1,9 @@
 #pragma once
+#include "include/type.h"
 
 typedef struct {
     uint8_t scancode;
-    const uint8_t *name;
+    const char *name;
     uint8_t ascii;
 } Key;
 

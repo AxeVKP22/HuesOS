@@ -6,6 +6,7 @@
 
 #include "include/lib/stdio.h"
 #include "drivers/vbe/vbe.h"
+#include "include/sys/terminal.h"
 
 typedef struct {
     uint8_t bootDrive;
@@ -18,11 +19,20 @@ void kmain(kInfo *info) {
     initIDT();
     sti();
     initVBE();
-    int cursor = 0;
+    initTerminals();
+    terminal_t* kTerm = newTerminal();
+    setTerminal(kTerm);
+
+    sys_printf("HuesOS kernel v0.10!!, most unstable os ever");
+    sys_printf("AxeVKP22 2026");
+    sys_printf("type help for command list");
+
+    sys_printf("\n");
+
+    sys_printf(">");
+
     for (;;) {
-        const Key* key = sys_ps2ReadKey();
-        drawChar(cursor, 0, key->ascii, 0xF33A6A);
-        cursor += 8;
+        updateTerminal(kTerm);
     }
 }
 /*

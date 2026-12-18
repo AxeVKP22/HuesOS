@@ -43,6 +43,8 @@ endif
 
 OBJECTS = \
 	$(BUILD)/kernel.o \
+	$(BUILD)/terminal.o \
+	$(BUILD)/stdio.o \
 	$(BUILD)/memcpy.o \
 	$(BUILD)/io.o \
 	$(BUILD)/sti.o \
@@ -75,6 +77,12 @@ $(BUILD):
 	mkdir -p $(BUILD)
 
 $(BUILD)/kernel.o: src/kernel/kernel.c | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/terminal.o: src/kernel/term/terminal.c | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/stdio.o: src/lib/stdio/stdio.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/usbCore.o: src/drivers/usb/core/usbCore.c | $(BUILD)

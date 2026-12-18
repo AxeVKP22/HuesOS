@@ -1,9 +1,7 @@
 #pragma once 
 
 #include "include/type.h"
-#include "drivers/ps2/keyboard/key.h"
-#include "include/sys/io/io.h"
-#include "include/lib/memcpy.h"
+
 
 typedef struct {
 	uint16_t attributes;		// deprecated, only bit 7 should be of interest to you, and it indicates the mode supports a linear frame buffer.
@@ -48,5 +46,6 @@ extern framebuffer_t* fb;
 extern void initVBE();
 extern void putPixel(uint32_t x, uint32_t y, uint32_t color);
 extern void drawChar(uint32_t x, uint32_t y, char c, uint32_t color);
-extern void drawString(uint32_t x, uint32_t y, const char* str, uint32_t color);
+extern uint16_t drawString(uint32_t x, uint32_t y, const char* str, uint32_t color);
 extern void drawInt(uint32_t x, uint32_t y, int value, uint32_t color);
+extern void clearChar(int x, int y, uint32_t color);

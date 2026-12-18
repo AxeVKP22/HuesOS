@@ -12,10 +12,13 @@ void drawChar(uint32_t x, uint32_t y, char c, uint32_t color) {
         }
     }
 }
-void drawString(uint32_t x, uint32_t y, const char* str, uint32_t color) {
+uint16_t drawString(uint32_t x, uint32_t y, const char* str, uint32_t color) {
+    int count = 0;
     for (int i = 0; str[i] != '\0'; i++) {
         drawChar(x + i * 8, y, str[i], color);
+        count++;
     }
+    return count;
 }
 
 void drawInt(uint32_t x, uint32_t y, int value, uint32_t color) {
@@ -42,4 +45,12 @@ void drawInt(uint32_t x, uint32_t y, int value, uint32_t color) {
     }
 
     drawString(x, y, buffer, color);
+}
+
+void clearChar(int x, int y, uint32_t color) {
+    for (int row = 0; row < 8; row++) {
+        for (int col = 0; col < 8; col++) {
+            putPixel(x + col, y + row, color);
+        }
+    }
 }
