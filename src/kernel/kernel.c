@@ -1,16 +1,11 @@
-#include "include/lib/memcpy.h"
 #include "include/sys/io/io.h"
 #include "include/sys/sti.h"
 
-#include "include/type.h"
-
-#include "drivers/vbe/vbe.h"
-
-#include "drivers/usb/usb.h"
-#include "drivers/ps2/ps2.h"
-
 #include "kernel/ints/pic/pic.h"
 #include "kernel/ints/idt/idt.h"
+
+#include "include/lib/stdio.h"
+#include "drivers/vbe/vbe.h"
 
 typedef struct {
     uint8_t bootDrive;
@@ -23,23 +18,11 @@ void kmain(kInfo *info) {
     initIDT();
     sti();
     initVBE();
-
+    int cursor = 0;
     for (;;) {
-        for (uint32_t y = 0; y < fb->height; y++) {
-            for (uint32_t x = 0; x < fb->width; x++) {
-
-                uint8_t r = (x * 255) / fb->width;
-                uint8_t g = (y * 255) / fb->height;
-                uint8_t b = 128;
-
-                uint32_t color =
-                    (r << 16) |
-                    (g << 8) |
-                    b;
-
-                putPixel(x, y, color);
-            }
-        }
+        const Key* key = sys_ps2ReadKey();
+        drawChar(cursor, 0, key->ascii, 0xF33A6A);
+        cursor += 8;
     }
 }
 /*

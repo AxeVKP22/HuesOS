@@ -56,6 +56,7 @@ endif
 
 ifeq ($(VBE),1)
 OBJECTS += $(BUILD)/vbe.o
+OBJECTS += $(BUILD)/font.o
 endif
 
 ifeq ($(USB),1)
@@ -93,6 +94,9 @@ $(BUILD)/vga.o: src/drivers/vga/vga.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/vbe.o: src/drivers/vbe/vbe.c | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+	
+$(BUILD)/font.o: src/drivers/vbe/font.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/pic.o: src/kernel/ints/pic/pic.c | $(BUILD)

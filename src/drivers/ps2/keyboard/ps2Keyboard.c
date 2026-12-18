@@ -2,7 +2,7 @@
 
 volatile uint8_t ps2KeyBuffer = 0x00;
 
-const Key* ps2ReadKey(void) {
+const Key* sys_ps2ReadKey(void) {
     while (ps2KeyBuffer == 0x00) {}
 
     uint8_t scanCode = ps2KeyBuffer;

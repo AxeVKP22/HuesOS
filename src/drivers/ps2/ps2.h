@@ -6,5 +6,3 @@
 
 #include "drivers/vga/vga.h"
 #include "drivers/ps2/keyboard/key.h"
-
-extern const Key* ps2ReadKey(void);

@@ -116,6 +116,7 @@ getVbeModes:
     pop ds
     ret
 
+
 vbeSetMode:
     mov ax, 0x4F02
     mov bx, [usingMode]

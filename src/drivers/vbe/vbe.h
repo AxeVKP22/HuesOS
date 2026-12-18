@@ -47,3 +47,6 @@ extern framebuffer_t* fb;
 
 extern void initVBE();
 extern void putPixel(uint32_t x, uint32_t y, uint32_t color);
+extern void drawChar(uint32_t x, uint32_t y, char c, uint32_t color);
+extern void drawString(uint32_t x, uint32_t y, const char* str, uint32_t color);
+extern void drawInt(uint32_t x, uint32_t y, int value, uint32_t color);
