@@ -23,11 +23,7 @@ void kmain(kInfo *info) {
     terminal_t* kTerm = newTerminal();
     setTerminal(kTerm);
 
-    sys_printf("HuesOS kernel v0.10!!, most unstable os ever");
-    sys_printf("AxeVKP22 2026");
-    sys_printf("type help for command list");
-
-    sys_printf("\n");
+    sys_printf("HuesOS kernel v0.10!!\nmost unstable os ever\nAxeVKP22 2026\n\ntype help for command list\n\n");
 
     sys_printf(">");
 

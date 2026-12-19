@@ -2,6 +2,8 @@
 #include "include/type.h"
 #include "include/lib/stdio.h"
 #include "drivers/vbe/fonts/font8x8.h"
+#include "drivers/vbe/vbe.h"
+#include "kernel/term/shell.h"
 
 #define MAX_TERMINAL_BUFFER_SIZE 128
 #define MAX_TERMINAL_COUNT 8

@@ -7,7 +7,7 @@ OBJCOPY = objcopy
 
 VGA ?= 0
 VBE ?= 1
-USB ?= 1
+USB ?= 0
 PS2 ?= 1
 
 BUILD = build
@@ -44,6 +44,7 @@ endif
 OBJECTS = \
 	$(BUILD)/kernel.o \
 	$(BUILD)/terminal.o \
+	$(BUILD)/shell.o \
 	$(BUILD)/stdio.o \
 	$(BUILD)/memcpy.o \
 	$(BUILD)/io.o \
@@ -80,6 +81,8 @@ $(BUILD)/kernel.o: src/kernel/kernel.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/terminal.o: src/kernel/term/terminal.c | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(BUILD)/shell.o: src/kernel/term/shell.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/stdio.o: src/lib/stdio/stdio.c | $(BUILD)

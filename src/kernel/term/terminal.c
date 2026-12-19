@@ -19,8 +19,8 @@ terminal_t* newTerminal() {
                 .cursorX = 0,
                 .cursorY = 0,
 
-                .width = 80,
-                .height = 25,
+                .width = fb->width/8,
+                .height = fb->height/8,
                 .flags = USED
             };
             return &terminals[i];
@@ -61,9 +61,16 @@ void updateTerminal(terminal_t* term) {
 
     switch (key->scancode) {
         case 0x1C:
-            term->bufferCount = 0;
+            term->inputBuffer[term->bufferCount] = '\0';
+
             term->cursorX = 0;
             term->cursorY += 8;
+
+            execCommand(term->inputBuffer);
+
+            term->bufferCount = 0;
+            term->inputBuffer[0] = '\0';
+
             sys_printf(">");
             break;
         case 0x0E:

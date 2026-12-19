@@ -13,6 +13,8 @@ start:
     sti
 
     mov [bootDrive], dl
+    mov al,dl
+    call print_hex
     
     ; set video mode 03h
     mov ax, 0x0003
