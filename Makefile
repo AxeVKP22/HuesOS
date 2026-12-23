@@ -131,6 +131,9 @@ $(BUILD)/sti.o: src/kernel/asm/sti.asm | $(BUILD)
 $(BUILD)/boot.bin: src/boot/boot.asm | $(BUILD)
 	$(NASM) -f bin $< -o $@
 
+$(BUILD)/install.bin: src/boot/install.asm | $(BUILD)
+	$(NASM) -f bin $< -o $@
+
 $(BUILD)/switch.bin: src/boot/switch.asm | $(BUILD)
 	$(NASM) -f bin $< -o $@
 
@@ -139,8 +142,8 @@ $(BUILD)/kernel.elf: $(OBJECTS)
 
 $(BUILD)/kernel.bin: $(BUILD)/kernel.elf
 	$(OBJCOPY) -O binary $< $@
-
-$(BUILD)/os.img: $(BUILD)/boot.bin $(BUILD)/switch.bin $(BUILD)/kernel.bin
+#$(BUILD)/install.bin truncate -s 10240 $@
+$(BUILD)/os.img: $(BUILD)/boot.bin $(BUILD)/install.bin  $(BUILD)/switch.bin $(BUILD)/kernel.bin
 	cat $^ > $@
 	truncate -s 10240 $@
 	stat -c '%s' $(BUILD)/kernel.bin

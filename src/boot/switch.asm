@@ -194,7 +194,7 @@ dap:
     dw 0x8000
     dw 0x0000
 
-    dq 0x0000000000000003 ;lba 2
+    dq 0x0000000000000004 ;lba 2
 
 
 error_code db 0
